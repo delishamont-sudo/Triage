@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  /* Color tokens — helpdesk/triage palette */
+  --color-bg: #F7F8FA;
+  --color-surface: #FFFFFF;
+  --color-ink: #1C2128;
+  --color-ink-muted: #5B6472;
+  --color-border: #E2E5EA;
+
+  --color-accent: #0F6B5C;
+  --color-accent-hover: #0C5548;
+  --color-accent-soft: #E6F2EF;
+
+  --color-priority-high: #B45309;
+  --color-priority-high-bg: #FDF3E7;
+  --color-priority-medium: #7C5E10;
+  --color-priority-medium-bg: #FBF3DB;
+  --color-priority-low: #475569;
+  --color-priority-low-bg: #F1F5F9;
+
+  --color-danger: #B42318;
+  --color-danger-bg: #FDEDEC;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+}
+
+html {
+  background: var(--color-bg);
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+* {
+  border-color: var(--color-border);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
