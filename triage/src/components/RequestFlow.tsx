@@ -1,29 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import type { TriageAnalysis } from "@/lib/types";
 
 type Status = "idle" | "analyzing" | "ready" | "error" | "submitted";
-
-// Placeholder analysis — replaced by a real Claude API call in a later phase.
-function mockAnalyze(description: string): TriageAnalysis {
-  return {
-    category: "Hardware",
-    priority: "High",
-    summary: `Placeholder summary generated from: "${description.slice(0, 80)}${
-      description.length > 80 ? "…" : ""
-    }"`,
-    suggestedActions: [
-      "Check whether vents or intakes are blocked.",
-      "Confirm the fan spins up under load.",
-      "Note whether the issue happens only while charging.",
-    ],
-    followUpQuestions: [
-      "Does this happen while running a specific application?",
-      "How long has this been going on?",
-    ],
-  };
-}
 
 export default function RequestFlow() {
   const [description, setDescription] = useState("");
@@ -36,15 +16,27 @@ export default function RequestFlow() {
     setError(null);
 
     if (description.trim().length < 10) {
-      setError("Add a bit more detail — at least a sentence or two.");
+      setError("Add a bit more detail - at least a sentence or two.");
       return;
     }
 
     setStatus("analyzing");
     try {
-      // Simulated latency for the placeholder flow.
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      setAnalysis(mockAnalyze(description));
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ description }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setStatus("error");
+        setError(data.error ?? "Something went wrong while analyzing this. Try again.");
+        return;
+      }
+
+      setAnalysis(data as TriageAnalysis);
       setStatus("ready");
     } catch {
       setStatus("error");
@@ -68,7 +60,7 @@ export default function RequestFlow() {
           Request submitted
         </h2>
         <p className="mt-2 text-sm text-[var(--color-ink-muted)]">
-          This is a placeholder confirmation — routing and storage arrive in
+          This is a placeholder confirmation - routing and storage arrive in
           a later phase.
         </p>
       </div>
@@ -182,7 +174,7 @@ export default function RequestFlow() {
         disabled={status === "analyzing"}
         className="mt-4 inline-flex items-center rounded-md bg-[var(--color-accent)] px-5 py-2.5 text-sm font-medium text-white hover:bg-[var(--color-accent-hover)] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {status === "analyzing" ? "Analyzing…" : "Analyze issue"}
+        {status === "analyzing" ? "Analyzing..." : "Analyze issue"}
       </button>
     </form>
   );
